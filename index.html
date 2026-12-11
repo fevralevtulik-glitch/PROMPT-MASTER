@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131d">
+<title>PROMPT MASTER</title>
+<style>
+:root{--bg:#10131d;--panel:#191e2b;--line:#30394b;--text:#f2f4fa;--muted:#a3aec2;--accent:#a78bfa;--accent2:#6d5ce8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:24px 18px 18px;text-align:center;background:linear-gradient(135deg,#20243a,#111521);border-bottom:1px solid var(--line)}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--accent)}
+header p{color:var(--muted);font-size:13px;margin:9px 0 0}
+main{max-width:760px;margin:auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:15px}
+h2{font-size:16px;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--muted);margin:13px 0 7px}
+input,select,textarea{width:100%;background:#111622;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font-size:15px;outline:none}
+textarea{min-height:105px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:10px;padding:13px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;width:100%;margin-top:16px}
+.secondary{background:#30394b;color:white}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions button{flex:1}
+#output{min-height:180px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px 10px 30px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.logo{font-size:23px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">PROMPT <span>MASTER</span></div>
+ <p id="subtitle">Твоя идея. Профессиональный промт.</p>
+</header>
+<main>
+ <section class="card">
+  <div class="grid">
+   <div>
+    <label id="langLabel">Язык интерфейса</label>
+    <select id="lang" onchange="changeLang()">
+     <option value="ru">Русский</option>
+     <option value="en">English</option>
+    </select>
+   </div>
+   <div>
+    <label id="typeLabel">Тип генерации</label>
+    <select id="type">
+     <option value="video">Видео</option>
+     <option value="image">Изображение</option>
+     <option value="audio">Аудио</option>
+     <option value="character">Персонаж</option>
+    </select>
+   </div>
+  </div>
+  <label id="ideaLabel">Опиши свою идею обычными словами</label>
+  <textarea id="idea" placeholder="Например: мужчина стоит на крыше ночного города под дождём и произносит философскую фразу..."></textarea>
+  <p class="hint" id="ideaHint">Не нужно знать специальные термины. Просто расскажи, что хочешь получить.</p>
+ </section>
+
+ <section class="card">
+  <h2 id="settingsTitle">Настройки результата</h2>
+  <div class="grid">
+   <div>
+    <label id="platformLabel">Платформа / нейросеть</label>
+    <select id="platform">
+     <option>Google Flow / Veo</option>
+     <option>Runway</option>
+     <option>Kling</option>
+     <option>Sora</option>
+     <option>Midjourney</option>
+     <option>Universal</option>
+    </select>
+   </div>
+   <div>
+    <label id="styleLabel">Стиль</label>
+    <select id="style">
+     <option value="cinematic">Кинематографичный</option>
+     <option value="realistic">Фотореализм</option>
+     <option value="dark">Мрачный, готический</option>
+     <option value="fantasy">Фэнтези</option>
+     <option value="noir">Нуар</option>
+     <option value="documentary">Документальный</option>
+     <option value="art">Художественный</option>
+    </select>
+   </div>
+   <div>
+    <label id="moodLabel">Атмосфера</label>
+    <select id="mood">
+     <option value="dramatic">Драматичная</option>
+     <option value="mysterious">Таинственная</option>
+     <option value="epic">Эпическая</option>
+     <option value="calm">Спокойная</option>
+     <option value="romantic">Романтическая</option>
+     <option value="tense">Напряжённая</option>
+    </select>
+   </div>
+   <div>
+    <label id="cameraLabel">Работа камеры</label>
+    <select id="camera">
+     <option value="slow push-in">Медленное приближение</option>
+     <option value="static shot">Статичная камера</option>
+     <option value="slow tracking shot">Плавное движение камеры</option>
+     <option value="close-up">Крупный план</option>
+     <option value="wide cinematic shot">Общий кинематографичный план</option>
+     <option value="handheld camera">Ручная камера</option>
+    </select>
+   </div>
+   <div>
+    <label id="durationLabel">Продолжительность видео</label>
+    <select id="duration">
+     <option>5 секунд</option><option selected>7 секунд</option>
+     <option>10 секунд</option><option>15 секунд</option>
+     <option>30 секунд</option>
+    </select>
+   </div>
+   <div>
+    <label id="formatLabel">Формат кадра</label>
+    <select id="format">
+     <option value="9:16 vertical">Вертикальный 9:16</option>
+     <option value="16:9 horizontal">Горизонтальный 16:9</option>
+     <option value="1:1 square">Квадратный 1:1</option>
+    </select>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2 id="speechTitle">Речь и звук</h2>
+  <label id="speechLabel">Что должен сказать персонаж?</label>
+  <textarea id="speech" placeholder="Вставь текст реплики или стихотворения."></textarea>
+  <div class="grid">
+   <div>
+    <label id="voiceLabel">Голос</label>
+    <select id="voice">
+     <option value="low, calm, warm baritone">Низкий бархатный</option>
+     <option value="deep dramatic male voice">Глубокий драматичный</option>
+     <option value="natural female voice">Естественный женский</option>
+     <option value="natural male voice">Естественный мужской</option>
+     <option value="soft calm voice">Мягкий спокойный</option>
+    </select>
+   </div>
+   <div>
+    <label id="soundLabel">Звуковое оформление</label>
+    <select id="sound">
+     <option value="subtle natural ambient sounds, no music">Только естественные звуки</option>
+     <option value="cinematic orchestral soundtrack">Кинематографическая музыка</option>
+     <option value="silence except for speech">Без музыки</option>
+     <option value="atmospheric ambient soundscape">Атмосферный фон</option>
+    </select>
+   </div>
+  </div>
+  <p class="hint" id="speechHint">Для русской речи укажи правильное произношение, ударения и синхронизацию губ.</p>
+ </section>
+
+ <section class="card">
+  <h2 id="extraTitle">Дополнительные требования</h2>
+  <textarea id="extra" placeholder="Например: сохранить максимальное сходство с человеком на прикреплённой фотографии, естественная мимика, без изменения черт лица..."></textarea>
+  <button class="primary" onclick="generate()" id="generateBtn">СОЗДАТЬ ПРОФЕССИОНАЛЬНЫЙ ПРОМТ</button>
+ </section>
+
+ <section class="card">
+  <h2 id="resultTitle">Твой готовый промт</h2>
+  <div id="output" class="hint">Здесь появится результат...</div>
+  <div class="actions">
+   <button class="secondary" onclick="copyPrompt()" id="copyBtn">Копировать</button>
+   <button class="secondary" onclick="clearAll()" id="clearBtn">Очистить</button>
+  </div>
+ </section>
+</main>
+<footer>PROMPT MASTER · Version 1.0 · Your creative assistant</footer>
+
+<script>
+const translations={
+ru:{
+subtitle:"Твоя идея. Профессиональный промт.",langLabel:"Язык интерфейса",typeLabel:"Тип генерации",
+ideaLabel:"Опиши свою идею обычными словами",ideaHint:"Не нужно знать специальные термины. Просто расскажи, что хочешь получить.",
+settingsTitle:"Настройки результата",platformLabel:"Платформа / нейросеть",styleLabel:"Стиль",moodLabel:"Атмосфера",cameraLabel:"Работа камеры",
+durationLabel:"Продолжительность видео",formatLabel:"Формат кадра",speechTitle:"Речь и звук",speechLabel:"Что должен сказать персонаж?",
+voiceLabel:"Голос",soundLabel:"Звуковое оформление",speechHint:"Для русской речи укажи правильное произношение, ударения и синхронизацию губ.",
+extraTitle:"Дополнительные требования",generateBtn:"СОЗДАТЬ ПРОФЕССИОНАЛЬНЫЙ ПРОМТ",resultTitle:"Твой готовый промт",copyBtn:"Копировать",clearBtn:"Очистить",empty:"Сначала опиши свою идею.",
+types:{video:"Видео",image:"Изображение",audio:"Аудио",character:"Персонаж"},
+styles:{cinematic:"кинематографичный",realistic:"фотореалистичный",dark:"мрачный готический",fantasy:"фэнтези",noir:"нуар",documentary:"документальный",art:"художественный"},
+moods:{dramatic:"драматичная",mysterious:"таинственная",epic:"эпическая",calm:"спокойная",romantic:"романтическая",tense:"напряжённая"}
+},
+en:{
+subtitle:"Your idea. A professional prompt.",langLabel:"Interface language",typeLabel:"Generation type",
+ideaLabel:"Describe your idea in plain language",ideaHint:"No technical knowledge needed. Just describe what you want to create.",
+settingsTitle:"Output settings",platformLabel:"Platform / AI model",styleLabel:"Style",moodLabel:"Mood",cameraLabel:"Camera movement",
+durationLabel:"Video duration",formatLabel:"Aspect ratio",speechTitle:"Speech and sound",speechLabel:"What should the character say?",
+voiceLabel:"Voice",soundLabel:"Sound design",speechHint:"For spoken dialogue, specify pronunciation, word stress and accurate lip sync.",
+extraTitle:"Additional requirements",generateBtn:"CREATE PROFESSIONAL PROMPT",resultTitle:"Your generated prompt",copyBtn:"Copy",clearBtn:"Clear",empty:"Describe your idea first.",
+types:{video:"Video",image:"Image",audio:"Audio",character:"Character"},
+styles:{cinematic:"cinematic",realistic:"photorealistic",dark:"dark gothic",fantasy:"fantasy",noir:"noir",documentary:"documentary",art:"artistic"},
+moods:{dramatic:"dramatic",mysterious:"mysterious",epic:"epic",calm:"calm",romantic:"romantic",tense:"tense"}
+}
+};
+function changeLang(){
+const l=document.getElementById("lang").value,t=translations[l];
+Object.keys(t).forEach(k=>{if(typeof t[k]==="string"&&document.getElementById(k))document.getElementById(k).textContent=t[k]});
+document.getElementById("idea").placeholder=l==="ru"?"Например: мужчина стоит на крыше ночного города под дождём...":"Example: a man standing on a rainy rooftop overlooking a city...";
+document.getElementById("speech").placeholder=l==="ru"?"Вставь текст реплики или стихотворения.":"Enter dialogue or a poem.";
+document.getElementById("extra").placeholder=l==="ru"?"Дополнительные пожелания к результату...":"Additional requirements...";
+}
+function generate(){
+const l=document.getElementById("lang").value,t=translations[l];
+const idea=document.getElementById("idea").value.trim();
+if(!idea){alert(t.empty);return}
+const type=document.getElementById("type").value;
+const platform=document.getElementById("platform").value;
+const style=t.styles[document.getElementById("style").value];
+const mood=t.moods[document.getElementById("mood").value];
+const camera=document.getElementById("camera").value;
+const format=document.getElementById("format").value;
+const duration=document.getElementById("duration").value;
+const speech=document.getElementById("speech").value.trim();
+const voice=document.getElementById("voice").value;
+const sound=document.getElementById("sound").value;
+const extra=document.getElementById("extra").value.trim();
+let p="";
+if(l==="ru"){
+p=`ПРОФЕССИОНАЛЬНОЕ ТЕХНИЧЕСКОЕ ЗАДАНИЕ\n\nПЛАТФОРМА: ${platform}\nТИП: ${t.types[type]}\n\nОСНОВНАЯ ИДЕЯ:\n${idea}\n\nВИЗУАЛЬНЫЙ СТИЛЬ И АТМОСФЕРА:\n${style}. Атмосфера: ${mood}. Продуманная композиция, выразительная работа со светом, фактурами и глубиной пространства. Результат должен выглядеть цельным и профессионально выполненным.\n\nКАМЕРА И ФОРМАТ:\nДвижение камеры: ${camera}. Формат кадра: ${format}.`;
+if(type==="video")p+=`\nПродолжительность: ${duration}. Движения плавные, физически правдоподобные. Сохранить визуальную непрерывность сцены, естественную мимику и анатомию.`;
+if(type==="image")p+=`\nСоздать детализированное изображение высокого качества. Точная композиция, реалистичные пропорции, естественное освещение, отсутствие визуальных артефактов.`;
+if(type==="character")p+=`\nРазработать узнаваемого персонажа с устойчивыми чертами лица, внешностью, одеждой и характером. Обеспечить визуальную согласованность при последующих генерациях.`;
+if(type==="audio")p+=`\nЧистое профессиональное звучание, контролируемая динамика, выразительная подача и отсутствие шумовых артефактов.`;
+if(speech)p+=`\n\nТЕКСТ РЕЧИ:\n"${speech}"\nГолос: ${voice}. Произносить текст полностью, без пропусков и добавленных слов. Соблюдать нормативное русское произношение, правильные ударения и естественную интонацию. Если это видео с говорящим персонажем — точная синхронизация артикуляции губ с речью.`;
+p+=`\n\nЗВУКОВОЕ ОФОРМЛЕНИЕ:\n${sound}.`;
+if(extra)p+=`\n\nДОПОЛНИТЕЛЬНЫЕ ТРЕБОВАНИЯ:\n${extra}`;
+p+=`\n\nКОНТРОЛЬ КАЧЕСТВА:\nИзбегать искажений лица и тела, лишних объектов, мерцания, случайных изменений внешности, нечитаемых надписей и неестественных движений. Приоритет — точное воплощение исходной идеи и визуальная целостность.`;
+}else{
+p=`PROFESSIONAL CREATIVE BRIEF\n\nPLATFORM: ${platform}\nTYPE: ${t.types[type]}\n\nCORE IDEA:\n${idea}\n\nVISUAL STYLE AND MOOD:\n${style}. Mood: ${mood}. Carefully designed composition, expressive lighting, rich textures and spatial depth. The result must feel coherent and professionally crafted.\n\nCAMERA AND FORMAT:\nCamera movement: ${camera}. Aspect ratio: ${format}.`;
+if(type==="video")p+=`\nDuration: ${duration}. Smooth, physically plausible movement. Maintain scene continuity, natural expressions and anatomy.`;
+if(type==="image")p+=`\nCreate a highly detailed, high-quality image with precise composition, realistic proportions, natural lighting and no visual artifacts.`;
+if(type==="character")p+=`\nDevelop a recognizable character with consistent facial features, appearance, clothing and personality. Maintain visual consistency across future generations.`;
+if(type==="audio")p+=`\nClean professional sound, controlled dynamics, expressive delivery and no unwanted noise artifacts.`;
+if(speech)p+=`\n\nDIALOGUE:\n"${speech}"\nVoice: ${voice}. Deliver every word without omissions or additions. Use natural pronunciation, correct word stress and expressive intonation. For talking video, ensure accurate lip synchronization.`;
+p+=`\n\nSOUND DESIGN:\n${sound}.`;
+if(extra)p+=`\n\nADDITIONAL REQUIREMENTS:\n${extra}`;
+p+=`\n\nQUALITY CONTROL:\nAvoid facial or body distortions, unwanted objects, flicker, random appearance changes, unreadable text and unnatural movement. Prioritize the original idea and visual consistency.`;
+}
+document.getElementById("output").textContent=p;
+}
+async function copyPrompt(){
+const s=document.getElementById("output").textContent;
+if(!s||s.includes("Здесь появится")||s.includes("Your generated"))return;
+try{await navigator.clipboard.writeText(s);alert("Скопировано!")}
+catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("output"));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);alert("Выдели текст и скопируй его вручную.")}}
+function clearAll(){
+["idea","speech","extra"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("output").textContent="Здесь появится результат...";
+}
+</script>
+</body>
+</html>
