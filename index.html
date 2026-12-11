@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10131d">
 <title>PROMPT MASTER</title>
+ <link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#10131d;--panel:#191e2b;--line:#30394b;--text:#f2f4fa;--muted:#a3aec2;--accent:#a78bfa;--accent2:#6d5ce8}
 *{box-sizing:border-box}
@@ -256,5 +257,12 @@ function clearAll(){
 document.getElementById("output").textContent="Здесь появится результат...";
 }
 </script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+ </script>
 </body>
 </html>
